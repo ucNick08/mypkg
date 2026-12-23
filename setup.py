@@ -26,8 +26,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'talker = mypkg.talker:main',      #talker.pyのmain関数をtalkerという名前で
-            'listener = mypkg.listener:main', #後で使うので書いておいてコメントアウト
+           # 'talker = mypkg.talker:main',      #talker.pyのmain関数をtalkerという名前で
+           # 'listener = mypkg.listener:main', #後で使うので書いておいてコメントアウト
         ],
     },
 )
