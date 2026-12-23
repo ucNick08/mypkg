@@ -1,0 +1,198 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 Chikato Onodera
+# SPDX-License-Identifier: BSD-3-Clause
+
+import copy
+from collections import deque
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Imu
+
+
+class SensorProcessor(Node):
+
+    def __init__(self):
+        super().__init__('sensor_processor')
+
+        # ROS 2 parameters
+        self.declare_parameter('input_topic', 'imu/raw')
+        self.declare_parameter('output_topic', 'imu/processed')
+        self.declare_parameter('window_size', 5)
+
+        # Acceleration calibration offsets
+        self.declare_parameter('accel_offset_x', 0.0)
+        self.declare_parameter('accel_offset_y', 0.0)
+        self.declare_parameter('accel_offset_z', 0.0)
+
+        # Angular velocity calibration offsets
+        self.declare_parameter('gyro_offset_x', 0.0)
+        self.declare_parameter('gyro_offset_y', 0.0)
+        self.declare_parameter('gyro_offset_z', 0.0)
+
+        # Anomaly detection thresholds
+        self.declare_parameter('max_acceleration', 0.0)
+        self.declare_parameter('max_angular_velocity', 0.0)
+
+        self.input_topic = self.get_parameter(
+            'input_topic').value
+        self.output_topic = self.get_parameter(
+            'output_topic').value
+
+        self.window_size = self.get_parameter(
+            'window_size').value
+
+        if self.window_size < 1:
+            raise ValueError('window_size must be at least 1')
+
+        self.accel_offsets = [
+            self.get_parameter('accel_offset_x').value,
+            self.get_parameter('accel_offset_y').value,
+            self.get_parameter('accel_offset_z').value
+        ]
+
+        self.gyro_offsets = [
+            self.get_parameter('gyro_offset_x').value,
+            self.get_parameter('gyro_offset_y').value,
+            self.get_parameter('gyro_offset_z').value
+        ]
+
+        self.max_acceleration = self.get_parameter(
+            'max_acceleration').value
+        self.max_angular_velocity = self.get_parameter(
+            'max_angular_velocity').value
+
+        # Moving average buffers
+        self.accel_buffer = [
+            deque(maxlen=self.window_size) for _ in range(3)
+        ]
+
+        self.gyro_buffer = [
+            deque(maxlen=self.window_size) for _ in range(3)
+        ]
+
+        self.anomaly_count = 0
+
+        # Publisher and Subscriber
+        self.publisher = self.create_publisher(
+            Imu,
+            self.output_topic,
+            10
+        )
+
+        self.subscription = self.create_subscription(
+            Imu,
+            self.input_topic,
+            self.sensor_callback,
+            10
+        )
+
+        self.get_logger().info(
+            'Sensor Processor started'
+        )
+        self.get_logger().info(
+            f'Input: {self.input_topic}'
+        )
+        self.get_logger().info(
+            f'Output: {self.output_topic}'
+        )
+
+    def moving_average(self, buffer, value):
+        buffer.append(value)
+        return sum(buffer) / len(buffer)
+
+    def sensor_callback(self, msg):
+
+        # Copy input message
+        processed_msg = copy.deepcopy(msg)
+
+        # Get raw acceleration and angular velocity
+        acceleration = [
+            msg.linear_acceleration.x,
+            msg.linear_acceleration.y,
+            msg.linear_acceleration.z
+        ]
+
+        angular_velocity = [
+            msg.angular_velocity.x,
+            msg.angular_velocity.y,
+            msg.angular_velocity.z
+        ]
+
+        # Calibration
+        acceleration = [
+            value - offset
+            for value, offset in zip(
+                acceleration, self.accel_offsets)
+        ]
+
+        angular_velocity = [
+            value - offset
+            for value, offset in zip(
+                angular_velocity, self.gyro_offsets)
+        ]
+
+        # Anomaly detection
+        anomaly = False
+
+        if self.max_acceleration > 0.0:
+            if any(abs(v) > self.max_acceleration
+                   for v in acceleration):
+                anomaly = True
+
+        if self.max_angular_velocity > 0.0:
+            if any(abs(v) > self.max_angular_velocity
+                   for v in angular_velocity):
+                anomaly = True
+
+        if anomaly:
+            self.anomaly_count += 1
+
+            if self.anomaly_count == 1 or \
+                    self.anomaly_count % 100 == 0:
+                self.get_logger().warning(
+                    f'Abnormal sensor data detected: '
+                    f'{self.anomaly_count} occurrences'
+                )
+
+        # Moving average filtering
+        filtered_accel = [
+            self.moving_average(self.accel_buffer[i], value)
+            for i, value in enumerate(acceleration)
+        ]
+
+        filtered_gyro = [
+            self.moving_average(self.gyro_buffer[i], value)
+            for i, value in enumerate(angular_velocity)
+        ]
+
+        # Update output message
+        processed_msg.linear_acceleration.x = filtered_accel[0]
+        processed_msg.linear_acceleration.y = filtered_accel[1]
+        processed_msg.linear_acceleration.z = filtered_accel[2]
+
+        processed_msg.angular_velocity.x = filtered_gyro[0]
+        processed_msg.angular_velocity.y = filtered_gyro[1]
+        processed_msg.angular_velocity.z = filtered_gyro[2]
+
+        # Publish processed data
+        self.publisher.publish(processed_msg)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+
+    node = SensorProcessor()
+
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+
