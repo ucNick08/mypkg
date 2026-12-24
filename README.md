@@ -39,10 +39,10 @@ ros2 run mypkg sensor_processor
 
 デフォルトでは、以下のトピックを使用します。
 
-| 項目 | トピック名 |
-|---|---|
-| 入力 | `/imu/raw` |
-| 出力 | `/imu/processed` |
+| 項目 | トピック名 | メッセージ型 |
+|---|---|---|
+| Subscribe | `/imu/raw` | sensor_msgs/msg/Imu |
+| Publish | `/imu/processed` | sensor_msgs/msg/Imu |
 
 入力には `sensor_msgs/msg/Imu` 型のメッセージを使用します。
 
