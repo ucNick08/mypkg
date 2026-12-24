@@ -22,4 +22,4 @@ jobs:
 
       - name: All test
         run: bash -xv ./test/test.bash
-" 
+ 
