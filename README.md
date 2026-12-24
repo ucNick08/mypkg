@@ -22,3 +22,13 @@ $ chmod +x ROS2_sensor_tools
 
 ```
 
+## 使い方
+
+## 動作環境
+- OS: Ubuntu 24.04 LTS
+- Python: 3.10〜3.14（テスト済み）
+
+
+## 著作権とLICENSE
+- このソフトウェアパッケージは、3条項BSDライセンスの下、再頒布および使用が許可されます。
+- © 2026 Chikato Onodera
