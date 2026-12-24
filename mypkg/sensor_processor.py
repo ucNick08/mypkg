@@ -1,5 +1,4 @@
-#!/bin/bash
-
+#!/bin/bash/env python3
 # SPDX-FileCopyrightText: 2026 Chikato Onodera
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -34,7 +33,8 @@ class SensorProcessor(Node):
         # Automatic gyro calibration
         self.declare_parameter('auto_calibrate', False)
         self.declare_parameter('calibration_samples', 100)
-
+        self.declare_parameter('gyro_still_threshold', 0.05)
+        
         # Anomaly detection thresholds
         self.declare_parameter('max_acceleration', 0.0)
         self.declare_parameter('max_angular_velocity', 0.0)
@@ -81,6 +81,7 @@ class SensorProcessor(Node):
         # Automatic calibration buffers
         self.calibration_buffer = [[], [], []]
         self.calibration_done = not self.auto_calibrate
+        self.previous_angular_velocity = None
 
         # Moving average buffers
         self.accel_buffer = [
@@ -116,7 +117,9 @@ class SensorProcessor(Node):
                 'Automatic gyro calibration started. '
                 'Keep the sensor stationary.'
             )
-
+            self.gyro_still_threshold = self.get_parameter(
+                'gyro_still_threshold').value
+    
     def moving_average(self, buffer, value):
         buffer.append(value)
         return sum(buffer) / len(buffer)
@@ -138,6 +141,36 @@ class SensorProcessor(Node):
 
         # Automatic gyro calibration
         if not self.calibration_done:
+
+            # Check angular velocity change
+            if self.previous_angular_velocity is not None:
+                difference = [
+                    abs(angular_velocity[i] -
+                        self.previous_angular_velocity[i])
+                    for i in range(3)
+                ]
+
+                if any(v > self.gyro_still_threshold
+                       for v in difference):
+
+                    # Reset calibration buffers
+                    self.calibration_buffer = [[], [], []]
+
+                    self.get_logger().warning(
+                        'Sensor movement detected. '
+                        'Calibration restarted.'
+                    )
+
+                    self.previous_angular_velocity = (
+                        angular_velocity.copy()
+                    )
+                    return
+
+            self.previous_angular_velocity = (
+                angular_velocity.copy()
+            )
+
+            # Collect calibration samples
             for i in range(3):
                 self.calibration_buffer[i].append(
                     angular_velocity[i]
@@ -146,6 +179,7 @@ class SensorProcessor(Node):
             sample_count = len(self.calibration_buffer[0])
 
             if sample_count >= self.calibration_samples:
+
                 self.gyro_offsets = [
                     sum(buffer) / len(buffer)
                     for buffer in self.calibration_buffer
@@ -153,7 +187,6 @@ class SensorProcessor(Node):
 
                 self.calibration_done = True
 
-                # Clear moving average buffers
                 for buffer in self.gyro_buffer:
                     buffer.clear()
 
