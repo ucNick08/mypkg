@@ -1,4 +1,5 @@
 #!/bin/bash
+
 # SPDX-FileCopyrightText: 2026 Chikato Onodera
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -30,6 +31,10 @@ class SensorProcessor(Node):
         self.declare_parameter('gyro_offset_y', 0.0)
         self.declare_parameter('gyro_offset_z', 0.0)
 
+        # Automatic gyro calibration
+        self.declare_parameter('auto_calibrate', False)
+        self.declare_parameter('calibration_samples', 100)
+
         # Anomaly detection thresholds
         self.declare_parameter('max_acceleration', 0.0)
         self.declare_parameter('max_angular_velocity', 0.0)
@@ -44,6 +49,17 @@ class SensorProcessor(Node):
 
         if self.window_size < 1:
             raise ValueError('window_size must be at least 1')
+
+        self.calibration_samples = self.get_parameter(
+            'calibration_samples').value
+
+        if self.calibration_samples < 1:
+            raise ValueError(
+                'calibration_samples must be at least 1'
+            )
+
+        self.auto_calibrate = self.get_parameter(
+            'auto_calibrate').value
 
         self.accel_offsets = [
             self.get_parameter('accel_offset_x').value,
@@ -61,6 +77,10 @@ class SensorProcessor(Node):
             'max_acceleration').value
         self.max_angular_velocity = self.get_parameter(
             'max_angular_velocity').value
+
+        # Automatic calibration buffers
+        self.calibration_buffer = [[], [], []]
+        self.calibration_done = not self.auto_calibrate
 
         # Moving average buffers
         self.accel_buffer = [
@@ -87,24 +107,21 @@ class SensorProcessor(Node):
             10
         )
 
-        self.get_logger().info(
-            'Sensor Processor started'
-        )
-        self.get_logger().info(
-            f'Input: {self.input_topic}'
-        )
-        self.get_logger().info(
-            f'Output: {self.output_topic}'
-        )
+        self.get_logger().info('Sensor Processor started')
+        self.get_logger().info(f'Input: {self.input_topic}')
+        self.get_logger().info(f'Output: {self.output_topic}')
+
+        if self.auto_calibrate:
+            self.get_logger().info(
+                'Automatic gyro calibration started. '
+                'Keep the sensor stationary.'
+            )
 
     def moving_average(self, buffer, value):
         buffer.append(value)
         return sum(buffer) / len(buffer)
 
     def sensor_callback(self, msg):
-
-        # Copy input message
-        processed_msg = copy.deepcopy(msg)
 
         # Get raw acceleration and angular velocity
         acceleration = [
@@ -119,7 +136,48 @@ class SensorProcessor(Node):
             msg.angular_velocity.z
         ]
 
-        # Calibration
+        # Automatic gyro calibration
+        if not self.calibration_done:
+            for i in range(3):
+                self.calibration_buffer[i].append(
+                    angular_velocity[i]
+                )
+
+            sample_count = len(self.calibration_buffer[0])
+
+            if sample_count >= self.calibration_samples:
+                self.gyro_offsets = [
+                    sum(buffer) / len(buffer)
+                    for buffer in self.calibration_buffer
+                ]
+
+                self.calibration_done = True
+
+                # Clear moving average buffers
+                for buffer in self.gyro_buffer:
+                    buffer.clear()
+
+                self.get_logger().info(
+                    'Automatic gyro calibration completed'
+                )
+                self.get_logger().info(
+                    f'Gyro offsets: {self.gyro_offsets}'
+                )
+
+            else:
+                if sample_count % 10 == 0:
+                    self.get_logger().info(
+                        f'Calibrating gyro: '
+                        f'{sample_count}/'
+                        f'{self.calibration_samples}'
+                    )
+
+                return
+
+        # Copy input message
+        processed_msg = copy.deepcopy(msg)
+
+        # Manual and automatic calibration
         acceleration = [
             value - offset
             for value, offset in zip(
