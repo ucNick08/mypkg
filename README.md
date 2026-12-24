@@ -34,7 +34,7 @@ $ source install/setup.bash
 ### ノードの起動
 
 ```
-ros2 run mypkg sensor_processor
+$ ros2 run mypkg sensor_processor
 ```
 
 デフォルトでは、以下のトピックを使用します。
@@ -51,7 +51,7 @@ ros2 run mypkg sensor_processor
 - ターミナル1
   - 自動キャリブレーションの実行及び状況確認。
 ```
-ros2 run mypkg sensor_processor --ros-args \
+$ ros2 run mypkg sensor_processor --ros-args \
 -p auto_calibrate:=true \
 -p calibration_samples:=100 \
 -p gyro_still_threshold:=0.05
@@ -79,7 +79,7 @@ ros2 run mypkg sensor_processor --ros-args \
    - 自動キャリブレーション完了後、ターミナル3から送信されたIMUデータの補正結果がターミナル2に表示。 
 ```
 
-ros2 topic echo /imu/processed
+$ ros2 topic echo /imu/processed
 
 header:
   stamp:
@@ -138,7 +138,7 @@ linear_acceleration_covariance:
 
 ```
 
- ros2 topic pub -r 1 /imu/raw sensor_msgs/msg/Imu \
+$ ros2 topic pub -r 1 /imu/raw sensor_msgs/msg/Imu \
    "{linear_acceleration: {x: 1.0, y: 2.0, z: 9.8}, angular_velocity: {x: 0.1, y: 0.2, z: 0.3}}"
 
 publisher: beginning loop
@@ -162,7 +162,7 @@ publishing #2: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_inte
 
 ```
 
-ros2 run mypkg sensor_processor
+$ ros2 run mypkg sensor_processor
 
 [INFO] [1798117156.279474447] [sensor_processor]: Sensor Processor started
 [INFO] [1798117156.279873481] [sensor_processor]: Input: imu/raw
@@ -175,7 +175,7 @@ ros2 run mypkg sensor_processor
 
 ```
 
-ros2 topic echo /imu/processed
+$ ros2 topic echo /imu/processed
 
 header:
   stamp:
@@ -235,7 +235,7 @@ linear_acceleration_covariance:
 
 ```
 
-ros2 topic pub -r 1 /imu/raw sensor_msgs/msg/Imu \
+$ ros2 topic pub -r 1 /imu/raw sensor_msgs/msg/Imu \
 "{linear_acceleration: {x: 1.0, y: 2.0, z: 9.8}, angular_velocity: {x: 0.1, y: 0.2, z: 0.3}}"
 
 publisher: beginning loop
