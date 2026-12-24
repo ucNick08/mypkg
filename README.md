@@ -55,6 +55,7 @@ ros2 run mypkg sensor_processor --ros-args \
 -p auto_calibrate:=true \
 -p calibration_samples:=100 \
 -p gyro_still_threshold:=0.05
+
 [INFO] [1798114309.778615213] [sensor_processor]: Sensor Processor started
 [INFO] [1798114309.778947762] [sensor_processor]: Input: imu/raw
 [INFO] [1798114309.779449698] [sensor_processor]: Output: imu/processed
@@ -79,6 +80,7 @@ ros2 run mypkg sensor_processor --ros-args \
 ```
 
 ros2 topic echo /imu/processed
+
 header:
   stamp:
     sec: 0
@@ -138,6 +140,7 @@ linear_acceleration_covariance:
 
  ros2 topic pub -r 1 /imu/raw sensor_msgs/msg/Imu \
    "{linear_acceleration: {x: 1.0, y: 2.0, z: 9.8}, angular_velocity: {x: 0.1, y: 0.2, z: 0.3}}"
+
 publisher: beginning loop
 publishing #1: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=0, nanosec=0), frame_id=''), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0), orientation_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), angular_velocity=geometry_msgs.msg.Vector3(x=0.1, y=0.2, z=0.3), angular_velocity_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), linear_acceleration=geometry_msgs.msg.Vector3(x=1.0, y=2.0, z=9.8), linear_acceleration_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]))
 
@@ -160,6 +163,7 @@ publishing #2: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_inte
 ```
 
 ros2 run mypkg sensor_processor
+
 [INFO] [1798117156.279474447] [sensor_processor]: Sensor Processor started
 [INFO] [1798117156.279873481] [sensor_processor]: Input: imu/raw
 [INFO] [1798117156.280429374] [sensor_processor]: Output: imu/processed
@@ -172,6 +176,7 @@ ros2 run mypkg sensor_processor
 ```
 
 ros2 topic echo /imu/processed
+
 header:
   stamp:
     sec: 0
@@ -232,6 +237,7 @@ linear_acceleration_covariance:
 
 ros2 topic pub -r 1 /imu/raw sensor_msgs/msg/Imu \
 "{linear_acceleration: {x: 1.0, y: 2.0, z: 9.8}, angular_velocity: {x: 0.1, y: 0.2, z: 0.3}}"
+
 publisher: beginning loop
 publishing #1: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=0, nanosec=0), frame_id=''), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0), orientation_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), angular_velocity=geometry_msgs.msg.Vector3(x=0.1, y=0.2, z=0.3), angular_velocity_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), linear_acceleration=geometry_msgs.msg.Vector3(x=1.0, y=2.0, z=9.8), linear_acceleration_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]))
 
