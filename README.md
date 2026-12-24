@@ -144,13 +144,14 @@ publishing #1: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_inte
 publishing #2: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=0, nanosec=0), frame_id=''), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0), orientation_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), angular_velocity=geometry_msgs.msg.Vector3(x=0.1, y=0.2, z=0.3), angular_velocity_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), linear_acceleration=geometry_msgs.msg.Vector3(x=1.0, y=2.0, z=9.8), linear_acceleration_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]))
 
 ```
-ターミナルの実行値は全てサンプル値です。
+※  ターミナルの実行値は全てサンプル値です。
 
 - `auto_calibrate`：自動校正の有効・無効
 - `calibration_samples`：校正に使用するサンプル数
 - `gyro_still_threshold`：動作検知に使用する角速度のサンプル間変化のしきい値
 
 校正中にセンサの動きを検知すると、取得中の校正データを破棄して再計測します。
+
 ### 通常の処理結果の確認
 
 - ターミナル1
@@ -237,7 +238,7 @@ publishing #1: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_inte
 publishing #2: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=0, nanosec=0), frame_id=''), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0), orientation_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), angular_velocity=geometry_msgs.msg.Vector3(x=0.1, y=0.2, z=0.3), angular_velocity_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]), linear_acceleration=geometry_msgs.msg.Vector3(x=1.0, y=2.0, z=9.8), linear_acceleration_covariance=array([0., 0., 0., 0., 0., 0., 0., 0., 0.]))
 
 ```
-
+※  ターミナルの実行値は全てサンプル値です。
 
 ### パラメータ
 
