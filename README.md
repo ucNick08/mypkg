@@ -75,7 +75,7 @@ ros2 run mypkg sensor_processor --ros-args \
 
 - ターミナル2
    - 処理結果を監視。
-   - ターミナル3のプログラム実行後、オートキャリブレーション完了後に結果が表示。 
+   - 自動キャリブレーション完了後、ターミナル3から送信されたIMUデータの補正結果がターミナル2に表示。 
 ```
 
 ros2 topic echo /imu/processed
@@ -239,6 +239,8 @@ publishing #2: sensor_msgs.msg.Imu(header=std_msgs.msg.Header(stamp=builtin_inte
 
 ```
 ※  ターミナルの実行値は全てサンプル値です。
+
+※  移動平均フィルタを使用しているため、入力値が安定した後の出力結果を確認します。
 
 ### パラメータ
 
