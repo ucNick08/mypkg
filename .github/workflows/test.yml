@@ -2,15 +2,20 @@ name: test
 on: push
 jobs:
   test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    runs-on: ubuntu-24.04
+
+        
     steps:
     - uses: actions/checkout@v5
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+    
+    - name: Set up ROS 2 Jazzy 
+      uses: ros-tooling/setup-python@v7
       with:
-        python-version: ${{ matrix.python-version }}
-    - name: All test
-      run: bash -xv ./test/test.bash
+        required-ros-distributions: jazzy
+    - name: Create ROS 2 workspace
+      run: |
+        mkdir -p ~ros2_ws/src
+        ln -s "$GITHUB_WORKSPACE" ~/rs2_ws/src/mypkg
+
+    - name All test
+    run:bash -xv ./test/test.bash "$HOME/ros2_ws" 
