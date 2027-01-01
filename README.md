@@ -1,9 +1,9 @@
-# ros2_sensor_tools
+# ros2_automatic_calibration_imu
 ![test](https://github.com/ucNick08/mypkg/actions/workflows/test.yml/badge.svg)
 
 ## 概要
 
-ros2_sensor_toolsは、ROS2ロボット向けのセンサ処理パッケージです。
+ros2_automatic_calibration_imuは、ROS2ロボット向けのIMUセンサ処理パッケージです。
 
 
 IMUセンサから取得したデータに対して以下の処理を行います。
